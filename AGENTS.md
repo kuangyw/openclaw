@@ -10,16 +10,19 @@
 
 ## Project Structure & Module Organization
 
-- Source code: `src/` (CLI wiring in `src/cli`, commands in `src/commands`, web provider in `src/provider-web.ts`, infra in `src/infra`, media pipeline in `src/media`).
-- Tests: colocated `*.test.ts`.
-- Docs: `docs/` (images, queue, Pi config). Built output lives in `dist/`.
+- Source code: `src/` (CLI wiring in `src/cli`, commands in `src/commands`, infra in `src/infra`, media pipeline in `src/media`, agents in `src/agents`, gateway in `src/gateway`, plugin SDK in `src/plugin-sdk`, providers in `src/providers`, routing in `src/routing`, sessions in `src/sessions`, security in `src/security`, memory in `src/memory`, canvas host in `src/canvas-host`).
+- Tests: colocated `*.test.ts`; e2e tests in `*.e2e.test.ts`. Scoped vitest configs: `vitest.channels.config.ts`, `vitest.extensions.config.ts`, `vitest.gateway.config.ts`, `vitest.live.config.ts`, `vitest.e2e.config.ts`.
+- Docs: `docs/` (channels, concepts, providers, plugins, CLI reference, install guides, gateway, platforms, security, i18n). Built output lives in `dist/`.
+- Web UI: `ui/` (Vite + TypeScript; excluded from core coverage thresholds).
+- Native apps: `apps/ios/` (Swift/XcodeGen), `apps/android/` (Kotlin/Gradle), `apps/macos/` (Swift Package Manager), `apps/shared/` (OpenClawKit).
+- Skills: `skills/` — published skill packages, each containing a `SKILL.md` metadata file (no source code; runtime-installed).
 - Plugins/extensions: live under `extensions/*` (workspace packages). Keep plugin-only deps in the extension `package.json`; do not add them to the root `package.json` unless core uses them.
 - Plugins: install runs `npm install --omit=dev` in plugin dir; runtime deps must live in `dependencies`. Avoid `workspace:*` in `dependencies` (npm install breaks); put `openclaw` in `devDependencies` or `peerDependencies` instead (runtime resolves `openclaw/plugin-sdk` via jiti alias).
 - Installers served from `https://openclaw.ai/*`: live in the sibling repo `../openclaw.ai` (`public/install.sh`, `public/install-cli.sh`, `public/install.ps1`).
 - Messaging channels: always consider **all** built-in + extension channels when refactoring shared logic (routing, allowlists, pairing, command gating, onboarding, docs).
   - Core channel docs: `docs/channels/`
-  - Core channel code: `src/telegram`, `src/discord`, `src/slack`, `src/signal`, `src/imessage`, `src/web` (WhatsApp web), `src/channels`, `src/routing`
-  - Extensions (channel plugins): `extensions/*` (e.g. `extensions/msteams`, `extensions/matrix`, `extensions/zalo`, `extensions/zalouser`, `extensions/voice-call`)
+  - Core channel code: `src/telegram`, `src/discord`, `src/slack`, `src/signal`, `src/imessage`, `src/line`, `src/web` (WhatsApp web), `src/channels`, `src/routing`
+  - Extensions (channel plugins): `extensions/discord`, `extensions/telegram`, `extensions/slack`, `extensions/signal`, `extensions/imessage`, `extensions/whatsapp`, `extensions/line`, `extensions/msteams`, `extensions/matrix`, `extensions/irc`, `extensions/googlechat`, `extensions/feishu`, `extensions/zalo`, `extensions/zalouser`, `extensions/mattermost`, `extensions/synology-chat`, `extensions/nextcloud-talk`, `extensions/tlon`, `extensions/twitch`, `extensions/nostr`, `extensions/voice-call`, `extensions/talk-voice`, `extensions/bluebubbles`, `extensions/acpx`, `extensions/device-pair`, `extensions/phone-control`, `extensions/copilot-proxy`, `extensions/diffs`, `extensions/llm-task`, `extensions/lobster`, `extensions/open-prose`, `extensions/memory-core`, `extensions/memory-lancedb`, `extensions/diagnostics-otel`, `extensions/thread-ownership`, `extensions/google-gemini-cli-auth`, `extensions/minimax-portal-auth`, `extensions/qwen-portal-auth`
 - When adding channels/extensions/apps/docs, update `.github/labeler.yml` and create matching GitHub labels (use existing channel/extension label colors).
 
 ## Docs Linking (Mintlify)
@@ -95,7 +98,7 @@
 
 ## Testing Guidelines
 
-- Framework: Vitest with V8 coverage thresholds (70% lines/branches/functions/statements).
+- Framework: Vitest with V8 coverage thresholds (70% lines/functions/statements; 55% branches). Pool: `forks`; max workers: 16 (local), 3 (CI Linux), 2 (CI Windows).
 - Naming: match source names with `*.test.ts`; e2e in `*.e2e.test.ts`.
 - Run `pnpm test` (or `pnpm test:coverage`) before pushing when you touch logic.
 - Do not set test workers above 16; tried already.
